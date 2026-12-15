@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Delete | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="card form-card" style="max-width: 540px;">
+    <div class="card-header">
+        <h1 class="card-title" style="color: var(--danger);">Confirm Permanent Deletion</h1>
+    </div>
+    <p>Are you sure you want to delete <strong>{{ object_name }}</strong>?</p>
+    {% if warning %}
+        <div class="alert alert-warning">{{ warning }}</div>
+    {% endif %}
+    <form method="post" class="actions-row">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete Permanently</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3-journal
+.env
+.dev_secret_key
+staticfiles/

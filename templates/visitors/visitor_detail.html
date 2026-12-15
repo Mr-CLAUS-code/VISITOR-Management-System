@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ visitor.full_name }} | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ visitor.full_name }}</h1>
+        <p class="page-subtitle">{{ visitor.company|default:"Independent Visitor" }}</p>
+    </div>
+    <div class="actions-row">
+        <a href="{% url 'visitors:visit_create' %}?visitor={{ visitor.pk }}" class="btn btn-primary">+ Log Visit for Visitor</a>
+        {% if is_admin_user %}
+            <a href="{% url 'visitors:visitor_update' visitor.pk %}" class="btn btn-outline">Edit Profile</a>
+            <a href="{% url 'visitors:visitor_delete' visitor.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+        <a href="{% url 'visitors:visitor_list' %}" class="btn btn-outline">Back to Visitors</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Visitor Information</h2>
+    </div>
+    <dl class="detail-grid">
+        <div class="detail-item">
+            <dt>Phone Number</dt>
+            <dd>{{ visitor.phone }}</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Email Address</dt>
+            <dd>{{ visitor.email|default:"-" }}</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Company / Organization</dt>
+            <dd>{{ visitor.company|default:"-" }}</dd>
+        </div>
+        <div class="detail-item">
+            <dt>ID Proof</dt>
+            <dd>{{ visitor.get_id_proof_type_display }} ({{ visitor.id_proof_number }})</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Registered By</dt>
+            <dd>{{ visitor.created_by.username|default:"System" }}</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Registered On</dt>
+            <dd>{{ visitor.created_at|date:"d M Y, H:i" }}</dd>
+        </div>
+    </dl>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Visit History ({{ visits|length }})</h2>
+    </div>
+    {% if visits %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Badge</th>
+                        <th>Host</th>
+                        <th>Purpose</th>
+                        <th>Date</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in visits %}
+                        <tr>
+                            <td><a href="{% url 'visitors:visit_detail' visit.pk %}"><strong>{{ visit.badge_number }}</strong></a></td>
+                            <td>{{ visit.host.full_name }} <span class="text-muted">({{ visit.host.department }})</span></td>
+                            <td>{{ visit.purpose }}</td>
+                            <td>{{ visit.visit_date|date:"d M Y" }}</td>
+                            <td>{{ visit.duration_display }}</td>
+                            <td><span class="badge badge-{{ visit.status }}">{{ visit.get_status_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">No visits logged for this visitor yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

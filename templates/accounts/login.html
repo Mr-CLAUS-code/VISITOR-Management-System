@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+    <div class="card-header">
+        <h1 class="card-title">Sign In to GatePass VMS</h1>
+    </div>
+    <p class="page-subtitle" style="margin-bottom: 1.15rem;">
+        Enter your credentials to access the visitor dashboard, gate passes, and host directory.
+    </p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'includes/_form_fields.html' %}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Sign In</button>
+    </form>
+    <p class="text-muted" style="margin: 1rem 0 0; font-size: 0.88rem; text-align: center;">
+        New front-desk user? <a href="{% url 'accounts:register' %}">Create a User Account</a>
+    </p>
+</div>
+{% endblock %}

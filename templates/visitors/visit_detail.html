@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Visit {{ visit.badge_number }} | GatePass Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+    <div>
+        <h1 class="page-title">Digital Visitor Pass</h1>
+        <p class="page-subtitle">Gate security badge and complete check-in/out timeline.</p>
+    </div>
+    <div class="actions-row">
+        <button type="button" onclick="window.print()" class="btn btn-outline">Print Pass</button>
+        {% if can_edit and visit.status == 'scheduled' %}
+            <form method="post" action="{% url 'visitors:visit_check_in' visit.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Check In Now</button>
+            </form>
+        {% endif %}
+        {% if can_edit and visit.status == 'checked_in' %}
+            <form method="post" action="{% url 'visitors:visit_check_out' visit.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-warning">Check Out Now</button>
+            </form>
+        {% endif %}
+        {% if can_edit %}
+            <a href="{% url 'visitors:visit_update' visit.pk %}" class="btn btn-primary">Edit Pass</a>
+        {% endif %}
+        {% if is_admin_user %}
+            <a href="{% url 'visitors:visit_delete' visit.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+        <a href="{% url 'visitors:visit_list' %}" class="btn btn-outline">Back to Visits</a>
+    </div>
+</div>
+
+<div class="pass-banner">
+    <div>
+        <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85;">GatePass Security Credential</div>
+        <h2 style="margin: 0.2rem 0 0.35rem; font-size: 1.45rem;">{{ visit.visitor.full_name }}</h2>
+        <div style="opacity: 0.9; font-size: 0.92rem;">
+            Visiting <strong>{{ visit.host.full_name }}</strong> &middot; {{ visit.host.department }} ({{ visit.host.office_location }})
+        </div>
+    </div>
+    <div style="text-align: right;">
+        <div class="pass-code">{{ visit.badge_number }}</div>
+        <div style="margin-top: 0.5rem;">
+            <span class="badge badge-{{ visit.status }}">{{ visit.get_status_display }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Visitor &amp; Pass Details</h2>
+            <a href="{% url 'visitors:visitor_detail' visit.visitor.pk %}" class="btn btn-outline btn-sm no-print">Visitor Profile</a>
+        </div>
+        <dl class="detail-grid">
+            <div class="detail-item">
+                <dt>Visitor Name</dt>
+                <dd>{{ visit.visitor.full_name }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Phone</dt>
+                <dd>{{ visit.visitor.phone }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Company / Org</dt>
+                <dd>{{ visit.visitor.company|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Verified ID</dt>
+                <dd>{{ visit.visitor.get_id_proof_type_display }} ({{ visit.visitor.id_proof_number }})</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Purpose of Visit</dt>
+                <dd>{{ visit.purpose }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Logged By</dt>
+                <dd>{{ visit.logged_by.username|default:"System" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Host &amp; Visit Timeline</h2>
+        </div>
+        <dl class="detail-grid">
+            <div class="detail-item">
+                <dt>Host Name</dt>
+                <dd>{{ visit.host.full_name }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Department</dt>
+                <dd>{{ visit.host.department }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Office Location</dt>
+                <dd>{{ visit.host.office_location }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Visit Date</dt>
+                <dd>{{ visit.visit_date|date:"d M Y" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Expected Time</dt>
+                <dd>{{ visit.expected_time|time:"H:i"|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Check-In Time</dt>
+                <dd>{{ visit.check_in_time|date:"d M Y, H:i"|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Check-Out Time</dt>
+                <dd>{{ visit.check_out_time|date:"d M Y, H:i"|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Duration</dt>
+                <dd>{{ visit.duration_display }}</dd>
+            </div>
+        </dl>
+        {% if visit.notes %}
+            <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                <div class="stat-label" style="margin-bottom: 0.25rem;">Security / Gate Notes</div>
+                <p style="margin: 0;">{{ visit.notes }}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Visitors | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Registered Visitors</h1>
+        <p class="page-subtitle">Search and manage verified visitor profiles.</p>
+    </div>
+    <a href="{% url 'visitors:visitor_create' %}" class="btn btn-primary">+ Register Visitor</a>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_q">Search Visitors</label>
+            <input type="text" id="id_q" name="q" value="{{ query }}" class="form-control" placeholder="Name, phone, email, company, ID...">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_proof">ID Proof Type</label>
+            <select id="id_proof" name="id_proof_type" class="form-control">
+                <option value="">All ID Types</option>
+                {% for val, label in id_proof_choices %}
+                    <option value="{{ val }}" {% if id_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{% url 'visitors:visitor_list' %}" class="btn btn-outline">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Phone</th>
+                    <th>Company</th>
+                    <th>ID Proof</th>
+                    <th>Visits</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visitor in page_obj %}
+                    <tr>
+                        <td><a href="{% url 'visitors:visitor_detail' visitor.pk %}"><strong>{{ visitor.full_name }}</strong></a></td>
+                        <td>{{ visitor.phone }}</td>
+                        <td>{{ visitor.company|default:"-" }}</td>
+                        <td>{{ visitor.get_id_proof_type_display }} <span class="text-muted">({{ visitor.id_proof_number }})</span></td>
+                        <td>{{ visitor.visit_count }}</td>
+                        <td>
+                            <div class="actions-row">
+                                <a href="{% url 'visitors:visitor_detail' visitor.pk %}" class="btn btn-outline btn-sm">View</a>
+                                <a href="{% url 'visitors:visit_create' %}?visitor={{ visitor.pk }}" class="btn btn-primary btn-sm">+ Log Visit</a>
+                                {% if is_admin_user %}
+                                    <a href="{% url 'visitors:visitor_update' visitor.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                                    <a href="{% url 'visitors:visitor_delete' visitor.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No visitors found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'includes/_pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">User Profile &amp; Permissions</h1>
+        <p class="page-subtitle">Account metadata and Role-Based Access Control summary.</p>
+    </div>
+    <a href="{% url 'visitors:dashboard' %}" class="btn btn-outline">Back to Dashboard</a>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Account Details</h2>
+            <span class="role-pill {% if is_admin_user %}role-admin{% else %}role-user{% endif %}">
+                {{ user_role_label }}
+            </span>
+        </div>
+        <dl class="detail-grid">
+            <div class="detail-item">
+                <dt>Username</dt>
+                <dd>{{ user.username }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Full Name</dt>
+                <dd>{{ user.get_full_name|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Email</dt>
+                <dd>{{ user.email|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Department</dt>
+                <dd>{{ profile.department|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Phone</dt>
+                <dd>{{ profile.phone|default:"-" }}</dd>
+            </div>
+            <div class="detail-item">
+                <dt>Date Joined</dt>
+                <dd>{{ user.date_joined|date:"d M Y" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Role Capabilities</h2>
+        </div>
+        <ul style="margin: 0; padding-left: 1.2rem; line-height: 1.85;">
+            <li>View dashboard, search &amp; filter visits, visitors, and hosts</li>
+            <li>Register new visitors and log/schedule visit passes</li>
+            <li>Check in / check out and edit visits you logged</li>
+            {% if is_admin_user %}
+                <li><strong>Admin:</strong> Edit or delete any visitor, visit pass, or host</li>
+                <li><strong>Admin:</strong> Add new hosts and manage user roles</li>
+            {% else %}
+                <li class="text-muted">Restricted: Deleting records, editing master visitor/host profiles, and managing user roles require an <strong>Admin</strong> role.</li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Visits Logged by You</h2>
+        <a href="{% url 'visitors:visit_create' %}" class="btn btn-primary btn-sm">+ New Visit</a>
+    </div>
+    {% if recent_visits %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Badge</th>
+                        <th>Visitor</th>
+                        <th>Host</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in recent_visits %}
+                        <tr>
+                            <td><a href="{% url 'visitors:visit_detail' visit.pk %}"><strong>{{ visit.badge_number }}</strong></a></td>
+                            <td>{{ visit.visitor.full_name }}</td>
+                            <td>{{ visit.host.full_name }}</td>
+                            <td>{{ visit.visit_date|date:"d M Y" }}</td>
+                            <td><span class="badge badge-{{ visit.status }}">{{ visit.get_status_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">You have not logged any visits yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

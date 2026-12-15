@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">Need to add a new visitor first? <a href="{% url 'visitors:visitor_create' %}">Register a visitor profile</a>.</p>
+    </div>
+    <a href="{% url 'visitors:visit_list' %}" class="btn btn-outline">Back to Visits</a>
+</div>
+
+<div class="card form-card">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'includes/_form_fields.html' %}
+        <div class="actions-row" style="margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a href="{% url 'visitors:visit_list' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

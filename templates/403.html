@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied (403) | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="card form-card" style="text-align: center; padding: 2.5rem 1.5rem;">
+    <span class="badge badge-cancelled" style="font-size: 0.9rem; margin-bottom: 0.75rem;">HTTP 403 &middot; Access Denied</span>
+    <h1 class="page-title" style="margin-bottom: 0.5rem;">You do not have permission to perform this action</h1>
+    <p class="page-subtitle" style="margin-bottom: 1.5rem;">
+        {{ reason|default:"Your current user role does not allow access to this restricted page or operation." }}
+    </p>
+    <div class="actions-row" style="justify-content: center;">
+        <a href="{% url 'visitors:dashboard' %}" class="btn btn-primary">Return to Dashboard</a>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline">View My Role Permissions</a>
+    </div>
+</div>
+{% endblock %}

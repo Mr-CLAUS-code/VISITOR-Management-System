@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Visit Logs | GatePass Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Visit Passes &amp; Entry Logs</h1>
+        <p class="page-subtitle">Search and filter scheduled, active, and completed visits.</p>
+    </div>
+    <a href="{% url 'visitors:visit_create' %}" class="btn btn-primary">+ Log / Schedule Visit</a>
+</div>
+
+<div class="chip-row">
+    <a href="{% url 'visitors:visit_list' %}" class="chip {% if not status_filter %}active{% endif %}">All Visits</a>
+    {% for val, label in status_choices %}
+        <a href="{% url 'visitors:visit_list' %}?status={{ val }}" class="chip {% if status_filter == val %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_q">Search</label>
+            <input type="text" id="id_q" name="q" value="{{ query }}" class="form-control" placeholder="Badge, visitor, phone, company, host...">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_status">Status</label>
+            <select id="id_status" name="status" class="form-control">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_department">Department</label>
+            <select id="id_department" name="department" class="form-control">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                    <option value="{{ dept }}" {% if department_filter == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_host">Host</label>
+            <select id="id_host" name="host" class="form-control">
+                <option value="">All Hosts</option>
+                {% for h in hosts %}
+                    <option value="{{ h.pk }}" {% if host_filter == h.pk|stringformat:"s" %}selected{% endif %}>{{ h.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_date_from">From Date</label>
+            <input type="date" id="id_date_from" name="date_from" value="{{ date_from }}" class="form-control">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="id_date_to">To Date</label>
+            <input type="date" id="id_date_to" name="date_to" value="{{ date_to }}" class="form-control">
+        </div>
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{% url 'visitors:visit_list' %}" class="btn btn-outline">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Badge</th>
+                    <th>Visitor</th>
+                    <th>Host</th>
+                    <th>Purpose</th>
+                    <th>Visit Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visit in page_obj %}
+                    <tr>
+                        <td><a href="{% url 'visitors:visit_detail' visit.pk %}"><strong>{{ visit.badge_number }}</strong></a></td>
+                        <td>
+                            <a href="{% url 'visitors:visitor_detail' visit.visitor.pk %}">{{ visit.visitor.full_name }}</a>
+                            {% if visit.visitor.company %}
+                                <div class="text-muted" style="font-size: 0.8rem;">{{ visit.visitor.company }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ visit.host.full_name }}
+                            <div class="text-muted" style="font-size: 0.8rem;">{{ visit.host.department }}</div>
+                        </td>
+                        <td>{{ visit.purpose|truncatechars:42 }}</td>
+                        <td>{{ visit.visit_date|date:"d M Y" }}</td>
+                        <td><span class="badge badge-{{ visit.status }}">{{ visit.get_status_display }}</span></td>
+                        <td>
+                            <div class="actions-row">
+                                <a href="{% url 'visitors:visit_detail' visit.pk %}" class="btn btn-outline btn-sm">View</a>
+                                {% if is_admin_user or visit.logged_by_id == user.id %}
+                                    <a href="{% url 'visitors:visit_update' visit.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                                {% endif %}
+                                {% if is_admin_user %}
+                                    <a href="{% url 'visitors:visit_delete' visit.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-state">No visit passes matched your search or filter settings.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'includes/_pagination.html' %}
+</div>
+{% endblock %}

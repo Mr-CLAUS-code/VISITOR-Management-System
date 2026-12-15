@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | GatePass Visitor Management System{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div style="position: relative; z-index: 1;">
+        <span class="role-pill role-admin">Topic 27 &middot; Reg. No. 2648027</span>
+        <h1>Smart GatePass &amp; Visitor Management</h1>
+        <p>
+            Streamline reception desks with instant visitor registration, ID proof verification,
+            unique digital gate badges, and real-time check-in/check-out tracking.
+        </p>
+        <div class="actions-row">
+            {% if user.is_authenticated %}
+                <a href="{% url 'visitors:dashboard' %}" class="btn btn-primary" style="background: #ffffff; color: #0b1f3a;">Open Dashboard</a>
+                <a href="{% url 'visitors:visit_create' %}" class="btn btn-outline" style="color: #ffffff; border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.08);">+ Issue Visit Pass</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary" style="background: #ffffff; color: #0b1f3a;">Sign In to Desk</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline" style="color: #ffffff; border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.08);">Register Account</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="hero-panel">
+        <div class="hero-panel-title">Live Premises Snapshot</div>
+        <div class="hero-metrics">
+            <div class="hero-metric">
+                <strong>{{ stats.checked_in_now }}</strong>
+                <span>On Premises Now</span>
+            </div>
+            <div class="hero-metric">
+                <strong>{{ stats.scheduled_today }}</strong>
+                <span>Scheduled Today</span>
+            </div>
+            <div class="hero-metric">
+                <strong>{{ stats.total_visitors }}</strong>
+                <span>Registered Visitors</span>
+            </div>
+            <div class="hero-metric">
+                <strong>{{ stats.active_hosts }}</strong>
+                <span>Active Hosts</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="grid-3" style="margin-bottom: 1.5rem;">
+    <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <polyline points="17 11 19 13 23 9"></polyline>
+            </svg>
+        </div>
+        <h3>Verified Visitor Profiles</h3>
+        <p>Capture visitor contact info, organization, and photo ID proof once, then reuse profiles across repeat visits.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon" style="background: var(--success-bg); color: var(--success);" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+        </div>
+        <h3>One-Click Check-In &amp; Out</h3>
+        <p>Issue unique <code>VMS-*</code> passes, track entry and exit timestamps, and compute visit duration automatically.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon" style="background: var(--warning-bg); color: var(--warning);" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        </div>
+        <h3>Role-Based Access Control</h3>
+        <p>Separate <strong>User</strong> and <strong>Admin</strong> permissions protect host directories, deletions, and role settings.</p>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Quick System Summary</h2>
+            <span class="badge badge-checked_in">{{ stats.total_visits }} Total Passes</span>
+        </div>
+        <p class="text-muted" style="margin-top: 0;">
+            Built with relational SQLite models (<code>Host</code>, <code>Visitor</code>, <code>Visit</code>, and <code>UserProfile</code>),
+            Django form validation, multi-criteria filtering, and printable visitor passes.
+        </p>
+        <div class="actions-row">
+            {% if user.is_authenticated %}
+                <a href="{% url 'visitors:visit_list' %}" class="btn btn-outline btn-sm">Browse Visit Logs</a>
+                <a href="{% url 'visitors:host_list' %}" class="btn btn-outline btn-sm">View Host Directory</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Permission Matrix</h2>
+        </div>
+        <ul style="margin: 0; padding-left: 1.2rem; line-height: 1.85; font-size: 0.92rem;">
+            <li><strong>User (Front Desk):</strong> View dashboard, search records, register visitors, log visits, and check-in/out or edit own visits.</li>
+            <li><strong>Admin (Security Lead):</strong> Full Create/Read/Update/Delete across Visits, Visitors, Hosts, and User Roles.</li>
+            <li><strong>Security Guard:</strong> Direct URL access to restricted endpoints triggers a styled HTTP <code>403</code> Access Denied page.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

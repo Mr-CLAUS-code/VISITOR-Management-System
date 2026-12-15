@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Account | Visitor Management System{% endblock %}
+
+{% block content %}
+<div class="card form-card" style="max-width: 560px;">
+    <div class="card-header">
+        <h1 class="card-title">Register User Account</h1>
+        <span class="role-pill role-user">Role: User</span>
+    </div>
+    <p class="page-subtitle" style="margin-bottom: 1.15rem;">
+        Public registration creates a standard <strong>User</strong> account. Administrators can upgrade roles when required.
+    </p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'includes/_form_fields.html' %}
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Create Account</button>
+    </form>
+    <p class="text-muted" style="margin: 1rem 0 0; font-size: 0.88rem; text-align: center;">
+        Already registered? <a href="{% url 'accounts:login' %}">Sign In</a>
+    </p>
+</div>
+{% endblock %}
